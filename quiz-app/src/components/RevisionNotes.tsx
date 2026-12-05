@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
-import { History, Play, Search, Star, X } from "lucide-react"
+import { History, Maximize2, Minimize2, Play, Search, Star, X } from "lucide-react"
 import { NOTES } from "@/data/notes"
 import { unitById } from "@/lib/constants"
 import { useStudyData } from "@/hooks/useStudyData"
@@ -105,7 +105,14 @@ function NoteText({ text, pattern }: { text: string; pattern: RegExp | null }) {
   )
 }
 
-export default function RevisionNotes({ onStartQuiz }: { onStartQuiz: (config: QuizConfig) => void }) {
+interface RevisionNotesProps {
+  onStartQuiz: (config: QuizConfig) => void
+  // Full screen hides the app navigation (handled by the page) and the unit index here
+  fullScreen: boolean
+  onFullScreenChange: (fullScreen: boolean) => void
+}
+
+export default function RevisionNotes({ onStartQuiz, fullScreen, onFullScreenChange }: RevisionNotesProps) {
   const { questions } = useStudyData()
   const { settings } = useSettings()
 
@@ -204,17 +211,24 @@ export default function RevisionNotes({ onStartQuiz }: { onStartQuiz: (config: Q
     if (row && chip) row.scrollTo({ left: chip.offsetLeft - row.clientWidth / 2 + chip.clientWidth / 2, behavior: "smooth" })
   }, [activeUnit])
 
-  // "/" focuses search
+  // Shortcuts: "/" focuses search, "f" toggles full screen, Esc leaves full screen
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
-      if (e.key !== "/" || el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return
-      e.preventDefault()
-      searchRef.current?.focus()
+      if (e.metaKey || e.ctrlKey || e.altKey || el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return
+      if (e.key === "/") {
+        e.preventDefault()
+        searchRef.current?.focus()
+      } else if (e.key === "f" || e.key === "F") {
+        e.preventDefault()
+        onFullScreenChange(!fullScreen)
+      } else if (e.key === "Escape" && fullScreen) {
+        onFullScreenChange(false)
+      }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [])
+  }, [fullScreen, onFullScreenChange])
 
   const jumpTo = useCallback((id: string) => {
     const el = document.getElementById(id)
@@ -236,7 +250,7 @@ export default function RevisionNotes({ onStartQuiz }: { onStartQuiz: (config: Q
   const resume = resumeId ? SECTION_BY_ID.get(resumeId) : undefined
 
   return (
-    <div ref={rootRef} className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+    <div ref={rootRef} className={cn("mx-auto px-4 sm:px-6 pb-16", fullScreen ? "max-w-5xl" : "max-w-6xl")}>
       <div className="pt-6 sm:pt-8 pb-4">
         <h1 className="text-2xl font-semibold tracking-tight">Revision notes</h1>
         <p className="text-neutral-600 dark:text-neutral-400 mt-1">
@@ -300,10 +314,20 @@ export default function RevisionNotes({ onStartQuiz }: { onStartQuiz: (config: Q
               <span className="truncate max-w-[220px]">Resume: Unit {resume.unit.unit}, {resume.section.title}</span>
             </Button>
           )}
+          <Button
+            variant={fullScreen ? "primary" : "secondary"}
+            className="h-10"
+            onClick={() => onFullScreenChange(!fullScreen)}
+            aria-pressed={fullScreen}
+            title={fullScreen ? "Exit full screen (F or Esc)" : "Hide the sidebars and read full screen (F)"}
+          >
+            {fullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            {fullScreen ? "Exit full screen" : "Full screen"}
+          </Button>
         </div>
 
-        {/* Unit chips on small screens */}
-        <div ref={chipRowRef} className="lg:hidden flex gap-1.5 overflow-x-auto -mx-1 px-1 pb-0.5 [scrollbar-width:none]">
+        {/* Unit chips: on small screens, and in full screen where the unit index is hidden */}
+        <div ref={chipRowRef} className={cn(!fullScreen && "lg:hidden", "flex gap-1.5 overflow-x-auto -mx-1 px-1 pb-0.5 [scrollbar-width:none]")}>
           {UNITS_NOTES.map(u => {
             const has = visible.some(v => v.unit === u.unit)
             return (
@@ -341,9 +365,9 @@ export default function RevisionNotes({ onStartQuiz }: { onStartQuiz: (config: Q
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[230px_1fr] gap-8 items-start pt-6">
+      <div className={cn("grid grid-cols-1 gap-8 items-start pt-6", !fullScreen && "lg:grid-cols-[230px_1fr]")}>
         {/* Unit index on large screens */}
-        <nav className="hidden lg:block sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto space-y-0.5" aria-label="Units">
+        <nav className={cn("hidden sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto space-y-0.5", !fullScreen && "lg:block")} aria-label="Units">
           {UNITS_NOTES.map(u => {
             const v = visible.find(x => x.unit === u.unit)
             const count = v ? v.sections.reduce((n, s) => n + s.items.length, 0) : 0
@@ -412,7 +436,7 @@ export default function RevisionNotes({ onStartQuiz }: { onStartQuiz: (config: Q
               {u.sections.map(s => {
                 const pyqs = s.concept ? pyqCounts.byConcept.get(`${u.unit}|${s.concept}`) ?? 0 : 0
                 return (
-                  <Panel key={s.id} id={s.id} data-note-section="" className="scroll-mt-40 lg:scroll-mt-24 overflow-hidden">
+                  <Panel key={s.id} id={s.id} data-note-section="" className={cn("scroll-mt-40 overflow-hidden", !fullScreen && "lg:scroll-mt-24")}>
                     <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-neutral-100 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950/30">
                       <div className="min-w-0">
                         <h3 className="text-[15px] font-semibold leading-snug">{s.title}</h3>

@@ -53,6 +53,7 @@ function StudyApp() {
   const wide = useIsWide()
 
   const [view, setView] = useState<View>("overview")
+  const [notesFullScreen, setNotesFullScreen] = useState(false)
   const [bankStatus, setBankStatus] = useState<BankStatus>("all")
   const [tutorOpen, setTutorOpen] = useState(false)
   const [confirmQuit, setConfirmQuit] = useState(false)
@@ -214,6 +215,8 @@ function StudyApp() {
   }
 
   // ---------- App shell ----------
+  // Full-screen notes hide the app navigation; leaving the notes view always brings it back
+  const hideNav = view === "notes" && notesFullScreen
   let content: React.ReactNode
   if (loading) {
     content = (
@@ -239,7 +242,7 @@ function StudyApp() {
       practice: <PracticeLauncher onStartQuiz={startQuiz} />,
       bank: <QuestionBank key={bankStatus} initialStatus={bankStatus} onStartQuiz={startQuiz} />,
       swipe: <SwipeQuiz />,
-      notes: <RevisionNotes onStartQuiz={startQuiz} />,
+      notes: <RevisionNotes onStartQuiz={startQuiz} fullScreen={notesFullScreen} onFullScreenChange={setNotesFullScreen} />,
       plan: <StudyPlan onStartQuiz={startQuiz} />,
       weightage: <SyllabusWeightage onStartQuiz={startQuiz} />,
       repeats: <RepeatedQuestions onStartQuiz={startQuiz} />,
@@ -249,9 +252,9 @@ function StudyApp() {
 
   return (
     <div className="h-dvh flex overflow-hidden bg-[var(--background)] text-neutral-900 dark:text-neutral-100">
-      <Sidebar active={view} onNavigate={navigate} />
+      {!hideNav && <Sidebar active={view} onNavigate={navigate} />}
       <div className="flex-1 min-w-0 flex flex-col">
-        <MobileHeader onNavigate={navigate} />
+        {!hideNav && <MobileHeader onNavigate={navigate} />}
         <main className="flex-1 min-h-0 overflow-y-auto">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -266,7 +269,7 @@ function StudyApp() {
             </motion.div>
           </AnimatePresence>
         </main>
-        <MobileTabBar active={view} onNavigate={navigate} />
+        {!hideNav && <MobileTabBar active={view} onNavigate={navigate} />}
       </div>
     </div>
   )
