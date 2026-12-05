@@ -9,7 +9,8 @@ import unit7 from "./unit07"
 import unit8 from "./unit08"
 import unit9 from "./unit09"
 import unit10 from "./unit10"
+import unit11 from "./unit11"
 
 export type { NoteSection, UnitNotes } from "./types"
 
-export const NOTES: UnitNotes[] = [unit1, unit2, unit3, unit4, unit5, unit6, unit7, unit8, unit9, unit10]
+export const NOTES: UnitNotes[] = [unit1, unit2, unit3, unit4, unit5, unit6, unit7, unit8, unit9, unit10, unit11]

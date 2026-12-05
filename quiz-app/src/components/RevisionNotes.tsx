@@ -3,7 +3,7 @@
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import { History, Maximize2, Minimize2, Play, Search, Star, X } from "lucide-react"
 import { NOTES } from "@/data/notes"
-import { unitById } from "@/lib/constants"
+import { PAPER1_UNIT_ID, unitById } from "@/lib/constants"
 import { useStudyData } from "@/hooks/useStudyData"
 import { useSettings } from "@/lib/settings"
 import { buildConceptQuiz } from "@/lib/quizBuilders"
@@ -30,6 +30,10 @@ interface Section {
 
 interface Unit {
   unit: number
+  // "Unit 4" for CS units, "Paper 1" for the general paper
+  label: string
+  // Number shown in the chips and the unit index ("P1" for the general paper)
+  badge: string
   name: string
   short: string
   sections: Section[]
@@ -40,8 +44,11 @@ const plainText = (s: string) => s.replace(/\*\*|`/g, "").toLowerCase()
 // Parsed once: the notes are static
 const UNITS_NOTES: Unit[] = NOTES.map(u => {
   const info = unitById(u.unit)
+  const isP1 = u.unit === PAPER1_UNIT_ID
   return {
     unit: u.unit,
+    label: isP1 ? "Paper 1" : `Unit ${u.unit}`,
+    badge: isP1 ? "P1" : String(u.unit),
     name: info?.name ?? `Unit ${u.unit}`,
     short: info?.short ?? `Unit ${u.unit}`,
     sections: u.sections.map((s, i) => ({
@@ -254,7 +261,7 @@ export default function RevisionNotes({ onStartQuiz, fullScreen, onFullScreenCha
       <div className="pt-6 sm:pt-8 pb-4">
         <h1 className="text-2xl font-semibold tracking-tight">Revision notes</h1>
         <p className="text-neutral-600 dark:text-neutral-400 mt-1">
-          One-line notes for all 10 CS units, built from what past papers ask. {TOTAL_NOTES} notes; the {TOTAL_FAVS} starred ones are the most-tested facts.
+          One-line notes for all 10 CS units and Paper 1, built from what past papers ask. {TOTAL_NOTES} notes; the {TOTAL_FAVS} starred ones are the most-tested facts.
         </p>
       </div>
 
@@ -311,7 +318,7 @@ export default function RevisionNotes({ onStartQuiz, fullScreen, onFullScreenCha
               }}
             >
               <History className="w-4 h-4" />
-              <span className="truncate max-w-[220px]">Resume: Unit {resume.unit.unit}, {resume.section.title}</span>
+              <span className="truncate max-w-[220px]">Resume: {resume.unit.label}, {resume.section.title}</span>
             </Button>
           )}
           <Button
@@ -343,7 +350,7 @@ export default function RevisionNotes({ onStartQuiz, fullScreen, onFullScreenCha
                     : "border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300"
                 )}
               >
-                {u.unit}. {u.short}
+                {u.unit === PAPER1_UNIT_ID ? u.short : `${u.badge}. ${u.short}`}
               </button>
             )
           })}
@@ -386,7 +393,7 @@ export default function RevisionNotes({ onStartQuiz, fullScreen, onFullScreenCha
                   )}
                 >
                   <span className="truncate">
-                    <span className="text-neutral-400 tabular-nums mr-1.5 font-normal">{u.unit}</span>
+                    <span className="text-neutral-400 tabular-nums mr-1.5 font-normal">{u.badge}</span>
                     {u.short}
                   </span>
                   <span className="text-[11px] text-neutral-500 tabular-nums font-normal shrink-0">{count}</span>
@@ -426,7 +433,7 @@ export default function RevisionNotes({ onStartQuiz, fullScreen, onFullScreenCha
           {visible.map(u => (
             <section key={u.unit} aria-labelledby={`notes-unit-${u.unit}`} className="space-y-4">
               <header className="space-y-2">
-                <div className="text-xs font-semibold tracking-wide text-brand-600 dark:text-brand-400 uppercase">Unit {u.unit}</div>
+                <div className="text-xs font-semibold tracking-wide text-brand-600 dark:text-brand-400 uppercase">{u.label}</div>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <h2 id={`notes-unit-${u.unit}`} className="text-xl sm:text-2xl font-semibold tracking-tight">{u.name}</h2>
                   <span className="text-sm text-neutral-500 tabular-nums">{pyqCounts.byUnit.get(u.unit) ?? 0} past questions</span>

@@ -1,4 +1,4 @@
-// One-line revision notes for the CS syllabus (units 1–10).
+// One-line revision notes for the CS syllabus (units 1–10) and General Paper 1 (unit 11).
 //
 // Each note is a single line. Formatting inside a note:
 //   **text**  bold (key term)
