@@ -18,6 +18,7 @@ import SyllabusWeightage from "@/components/SyllabusWeightage"
 import StudyPlan from "@/components/StudyPlan"
 import RepeatedQuestions from "@/components/RepeatedQuestions"
 import SwipeQuiz from "@/components/SwipeQuiz"
+import RevisionNotes from "@/components/RevisionNotes"
 import SettingsPanel from "@/components/SettingsPanel"
 import { ConfirmDialog } from "@/components/ui"
 
@@ -238,6 +239,7 @@ function StudyApp() {
       practice: <PracticeLauncher onStartQuiz={startQuiz} />,
       bank: <QuestionBank key={bankStatus} initialStatus={bankStatus} onStartQuiz={startQuiz} />,
       swipe: <SwipeQuiz />,
+      notes: <RevisionNotes onStartQuiz={startQuiz} />,
       plan: <StudyPlan onStartQuiz={startQuiz} />,
       weightage: <SyllabusWeightage onStartQuiz={startQuiz} />,
       repeats: <RepeatedQuestions onStartQuiz={startQuiz} />,
